@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KQOTC Leaderboard 2026 — Spark Volleyball</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Inter',sans-serif;background:#fafaf8;color:#111;min-height:100vh}
+  .container{max-width:780px;margin:0 auto;padding:0 20px 60px}
+  .header{padding:32px 0 0;border-bottom:1px solid rgba(0,0,0,0.08);margin-bottom:0}
+  .brand{font-family:'Inter',sans-serif;font-size:12px;font-weight:500;color:#5A41F7;letter-spacing:2.5px;text-transform:uppercase;margin-bottom:6px}
+  .title{font-family:'Barlow Condensed',sans-serif;font-size:42px;font-weight:700;color:#111;line-height:1;margin-bottom:20px}
+  .tabs{display:flex;gap:0}
+  .tab{padding:10px 20px;font-size:13px;font-weight:500;cursor:pointer;border:none;background:none;color:#888;border-bottom:2px solid transparent;transition:all .15s;font-family:'Inter',sans-serif}
+  .tab.active{color:#5A41F7;border-bottom:2px solid #5A41F7}
+  .tab:hover:not(.active){color:#111}
+  .panel{display:none;padding:24px 0}
+  .panel.active{display:block}
+
+  .fun-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:8px}
+  .stat-card{background:#fff;border-radius:10px;padding:14px 16px;border:1px solid rgba(0,0,0,0.07)}
+  .stat-label{font-size:11px;color:#999;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;font-weight:400}
+  .stat-val{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:700;color:#5A41F7;line-height:1.1;margin-bottom:3px}
+  .stat-sub{font-size:11px;color:#bbb}
+
+  table{width:100%;border-collapse:collapse}
+  th{font-size:11px;color:#999;text-transform:uppercase;letter-spacing:1px;padding:8px 10px;text-align:left;border-bottom:1px solid rgba(0,0,0,0.08)}
+  th:last-child,td:last-child{text-align:right}
+  tr.dr{border-bottom:1px solid rgba(0,0,0,0.06);transition:background .1s}
+  tr.dr:hover{background:#f5f5f2}
+  td{padding:12px 10px;font-size:14px;vertical-align:middle}
+  .rk{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:700;color:#ccc;width:34px}
+  .rk.r1{color:#c8a800}.rk.r2{color:#999}.rk.r3{color:#b06020}
+  .nm{font-weight:500;font-size:15px}
+  .pts-val{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:700;color:#5A41F7}
+  .bar-wrap{width:64px;height:4px;background:#eeeee9;border-radius:2px;display:inline-block;vertical-align:middle;margin-left:7px}
+  .bar-inner{height:4px;border-radius:2px;background:#5A41F7;opacity:.3}
+  .badge{display:inline-block;font-size:10px;font-weight:600;padding:2px 6px;border-radius:4px;margin-left:4px;vertical-align:middle}
+  .bg{background:rgba(160,130,0,.09);color:#6a5200}
+  .bs{background:rgba(80,80,80,.07);color:#555}
+  .bb{background:rgba(140,70,10,.08);color:#7a3808}
+
+  .sessions-list{display:flex;flex-direction:column;gap:8px}
+  .session-card{background:#fff;border-radius:10px;padding:16px 20px;border:1px solid rgba(0,0,0,0.07)}
+  .session-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+  .session-date{font-family:'Barlow Condensed',sans-serif;font-size:19px;font-weight:700;color:#111}
+  .video-link{font-size:12px;color:#5A41F7;text-decoration:none;padding:4px 10px;border:1px solid #5A41F7;border-radius:5px;transition:all .15s}
+  .video-link:hover{background:#5A41F7;color:#fff}
+  .podium{display:flex;gap:12px;flex-wrap:wrap}
+  .podium-item{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:500}
+  .part-list{margin-top:9px;padding-top:9px;border-top:1px solid rgba(0,0,0,0.06);font-size:12px;color:#999}
+  .part-label{font-size:10px;text-transform:uppercase;letter-spacing:1px;margin-right:6px;background:#f0f0ec;color:#999;padding:1px 6px;border-radius:3px}
+
+  @media(max-width:600px){
+    .fun-stats{grid-template-columns:repeat(2,1fr)}
+    .title{font-size:32px}
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="brand">Spark Volleyball</div>
+    <div class="title">KQOTC Leaderboard 2026</div>
+    <div class="tabs">
+      <button class="tab active" onclick="show('standings',this)">Standings</button>
+      <button class="tab" onclick="show('sessions',this)">Session history</button>
+    </div>
+  </div>
+  <div id="standings" class="panel active"></div>
+  <div id="sessions" class="panel"></div>
+</div>
+
+<script>
+const SESSIONS = [
+  {date:"7 Jan",  r:{first:["Michael"],second:["Derrick"],third:["Liam","Malik"],part:["Shiho","Craig"]},
+   v:"https://app.balltime.com/video/9800acc8-342f-4f37-b8d3-c56ea1023174",
+   scores:[[8,15],[15,8],[15,14],[15,10],[13,15],[10,15],[10,15],[15,13],[8,15],[15,10],[11,15],[11,15],[14,15],[15,10]]},
+  {date:"21 Jan", r:{first:["Dani"],second:["Derrick","Yuwei"],third:["Craig"],part:["Yihao"]},
+   v:"https://app.balltime.com/video/9800acc8-342f-4f37-b8d3-c56ea1023174",
+   scores:[[12,15],[15,12],[12,15],[10,15],[15,14],[11,15],[15,13],[15,13],[8,15],[14,15],[15,4],[15,9],[15,11],[15,9]]},
+  {date:"28 Jan", r:{first:["Derrick"],second:["Jayden"],third:["Angel"],part:[]},
+   v:"https://app.balltime.com/video/d8000300-c924-4f02-9d0f-5302c375844f", scores:[]},
+  {date:"4 Feb",  r:{first:["Jayden"],second:["Yihan"],third:["Derrick"],part:[]},
+   v:"https://app.balltime.com/video/130791af-1c6d-4a1c-bc83-853bfcd22d2b", scores:[]},
+  {date:"11 Feb", r:{first:["Craig"],second:["Carl"],third:["Derrick","Nova"],part:["Bernard","Markus"]},
+   v:"https://app.balltime.com/video/5ec09614-1495-49f6-a0f4-e91890cfedb4",
+   scores:[[15,12],[15,6],[15,9],[11,15],[15,9],[11,15],[11,15],[12,15],[13,15],[15,12],[8,15],[11,15],[15,8],[8,15],[9,15],[8,15]]},
+  {date:"18 Feb", r:{first:["Uzair"],second:["Craig"],third:["Derrick"],part:["Solo","Yihao","Ben"]},
+   v:"https://app.balltime.com/video/6481e2bc-8372-44db-91ed-a09a33841ff8",
+   scores:[[11,15],[15,8],[15,13],[6,15],[15,13],[15,2],[15,12],[11,15],[15,11],[15,5],[8,15],[15,8],[9,15]]},
+  {date:"25 Feb", r:{first:["V"],second:["Craig"],third:["Susan"],part:["Danja","Uzair","Derrick"]},
+   v:"https://app.balltime.com/video/6f6e35ce-9d4d-46cf-8da7-c91a2c18d38b",
+   scores:[[11,15],[11,15],[10,15],[13,15],[15,4],[15,7],[12,15],[15,13],[14,15],[15,4],[15,7],[15,10],[15,4],[14,15]]},
+  {date:"4 Mar",  r:{first:["Nova"],second:["Kevin"],third:["Craig"],part:["Susan","Derrick","Solo"]},
+   v:"https://app.balltime.com/video/09c362be-b168-4808-bf21-d0b213d5b2a0",
+   scores:[[9,15],[15,10],[15,8],[9,15],[10,15],[15,6],[13,15],[15,8],[15,14],[15,10],[12,15],[15,10],[15,14],[10,15]]},
+  {date:"11 Mar", r:{first:["Uzair"],second:["Jayden","Craig"],third:["Derrick"],part:[]},
+   v:"https://app.balltime.com/video/46429dc6-8d8c-4f36-b9be-d1f2ebcce56b", scores:[]},
+  {date:"25 Mar", r:{first:["Derrick"],second:["Squad"],third:["Yihan","SOV"],part:["Jeff","Solo"]},
+   v:"https://app.balltime.com/video/b49021d0-9b38-4f09-a1fa-cb8a362a82c1",
+   scores:[[8,15],[15,13],[10,15],[12,15],[14,15],[15,10],[11,15],[15,10],[14,15],[15,4],[15,10],[10,15],[15,4],[4,15],[15,10],[10,15]]},
+  {date:"1 Apr",  r:{first:["Derrick","Susan","Uzair"],second:[],third:[],part:["Jeff","Alistair","Solo"]},
+   v:"https://app.balltime.com/video/01f40e6d-bb96-43de-9a24-8a03bf07f876",
+   scores:[[6,15],[15,13],[15,11],[9,15],[15,10],[13,15],[11,15],[15,10],[13,15],[12,15],[7,15],[14,15],[15,13],[15,11],[13,15]]},
+  {date:"15 Apr", r:{first:["Angel"],second:["Derrick"],third:["Craig"],part:["Jeff","Yihan","Solo"]},
+   v:"https://app.balltime.com/folder/6a70b7c8-0d2e-4057-90d3-75c5d0646bb1",
+   scores:[[15,13],[8,15],[15,11],[9,15],[12,15],[15,12],[15,12],[8,15],[15,12],[7,15],[15,12],[8,15]]},
+  {date:"22 Apr", r:{first:["Derrick"],second:["Nova"],third:["Craig"],part:["DK","Solo","Jeff"]},
+   v:"https://app.balltime.com/video/da6449d1-e352-4617-b6e9-14ed171fe557",
+   scores:[[15,14],[10,15],[15,10],[13,15],[11,15],[15,8],[5,15],[15,6],[15,11],[12,15],[15,13],[10,15],[12,15],[15,8],[12,15],[10,15]]},
+];
+
+const PTS = {first:10, second:6, third:3, part:1};
+
+function calcStandings() {
+  const p = {};
+  SESSIONS.forEach(s => {
+    const add = (n, t) => {
+      if (!p[n]) p[n] = {name:n, pts:0, gold:0, silver:0, bronze:0, sessions:0};
+      p[n].pts += PTS[t]; p[n].sessions++;
+      if (t==='first') p[n].gold++;
+      if (t==='second') p[n].silver++;
+      if (t==='third') p[n].bronze++;
+    };
+    s.r.first.forEach(n => add(n,'first'));
+    s.r.second.forEach(n => add(n,'second'));
+    s.r.third.forEach(n => add(n,'third'));
+    s.r.part.forEach(n => add(n,'part'));
+  });
+  return Object.values(p).sort((a,b) => b.pts-a.pts || b.gold-a.gold || b.silver-a.silver);
+}
+
+function calcFunStats(standings) {
+  const ex = "";
+  const allNames = [...new Set(SESSIONS.flatMap(s => [...s.r.first,...s.r.second,...s.r.third,...s.r.part]))].filter(n=>n!==ex);
+
+  // Highest single-session points scored (sum of all set scores for that team)
+  // Teams play 2 sets per round; we sum all scores across both courts
+  // Since we can't attribute individual set scores to teams, we sum all points
+  // scored in each session and find which session had a team with the highest
+  // total points scored across all sets they played (all scores in session / num teams * their share)
+  // Simpler: for each session with scores, sum ALL points in all sets, attribute equally — 
+  // Actually: sum all points in a session and flag the winner as the "haul" captain
+  // Best interpretation: total points scored in all sets across the whole night, winner takes the stat
+  // Most first place finishes
+  const firstCounts = {};
+  allNames.forEach(n => firstCounts[n] = 0);
+  SESSIONS.forEach(s => s.r.first.filter(n=>n!==ex).forEach(n => { firstCounts[n] = (firstCounts[n]||0)+1; }));
+  const topFirst = Object.entries(firstCounts).sort((a,b)=>b[1]-a[1])[0];
+  const topHaulName = topFirst ? topFirst[0] : '';
+  const topHaulPts = topFirst ? topFirst[1] : 0;
+
+  // Best podium streak
+  let bestPodStreak = 0, bestPodName = '';
+  allNames.forEach(name => {
+    let cur = 0, best = 0;
+    SESSIONS.forEach(s => {
+      const onPod = [...s.r.first,...s.r.second,...s.r.third].includes(name);
+      if (onPod) { cur++; best = Math.max(best, cur); } else cur = 0;
+    });
+    if (best > bestPodStreak) { bestPodStreak = best; bestPodName = name; }
+  });
+
+  // Biggest rank climber — pts in last 4 sessions vs overall rank
+  const last4 = SESSIONS.slice(-4);
+  const recentPts = {};
+  last4.forEach(s => {
+    const addR = (n, t) => { if(n!==ex) recentPts[n] = (recentPts[n]||0) + PTS[t]; };
+    s.r.first.forEach(n=>addR(n,'first'));
+    s.r.second.forEach(n=>addR(n,'second'));
+    s.r.third.forEach(n=>addR(n,'third'));
+    s.r.part.forEach(n=>addR(n,'part'));
+  });
+  const overallRank = {};
+  standings.filter(p=>p.name!==ex).forEach((p,i) => overallRank[p.name] = i+1);
+  const recentSorted = Object.entries(recentPts).sort((a,b)=>b[1]-a[1]);
+  const recentRank = {};
+  recentSorted.forEach(([n],i) => recentRank[n] = i+1);
+  let bestClimb = -999, bestClimbName = '', bestClimbPts = 0;
+  Object.keys(recentPts).filter(n=>overallRank[n]).forEach(n => {
+    const climb = overallRank[n] - recentRank[n];
+    if (climb > bestClimb || (climb === bestClimb && recentPts[n] > bestClimbPts)) {
+      bestClimb = climb; bestClimbName = n; bestClimbPts = recentPts[n];
+    }
+  });
+
+  // Golden point sets (14:15 or 15:14)
+  let goldenSets = 0;
+  SESSIONS.forEach(s => {
+    (s.scores||[]).forEach(([a,b]) => {
+      if ((a===14&&b===15)||(a===15&&b===14)) goldenSets++;
+    });
+  });
+
+  return {
+    topHaul: {name: topHaulName, pts: topHaulPts},
+    podiumStreak: {name: bestPodName, val: bestPodStreak},
+    climber: {name: bestClimbName, pts: bestClimbPts},
+    goldenSets,
+  };
+}
+
+function show(id, el) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  el.classList.add('active');
+}
+
+function renderStandings() {
+  const st = calcStandings();
+  const mx = st[0].pts;
+  const fs = calcFunStats(st);
+
+  let h = `<div class="fun-stats">
+    <div class="stat-card">
+      <div class="stat-label">Most first place finishes</div>
+      <div class="stat-val">${fs.topHaul.name}</div>
+      <div class="stat-sub">${fs.topHaul.pts} wins</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Best podium streak</div>
+      <div class="stat-val">${fs.podiumStreak.name}</div>
+      <div class="stat-sub">${fs.podiumStreak.val} podiums in a row</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Biggest rank climber</div>
+      <div class="stat-val">${fs.climber.name}</div>
+      <div class="stat-sub">${fs.climber.pts}pts in last 4 sessions</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Golden point sets</div>
+      <div class="stat-val">${fs.goldenSets}</div>
+      <div class="stat-sub">sets decided 15–14</div>
+    </div>
+  </div>
+  <table><thead><tr>
+    <th>#</th><th>Captain</th><th>Sessions</th><th>Medals</th><th>Points</th>
+  </tr></thead><tbody>`;
+
+  let rank = 1;
+  st.forEach((p, i) => {
+    if (i > 0 && p.pts < st[i-1].pts) rank = i + 1;
+    const rc = rank===1?'r1':rank===2?'r2':rank===3?'r3':'';
+    const bar = Math.round((p.pts/mx)*100);
+    const m = [];
+    if (p.gold) m.push(`<span class="badge bg">${p.gold}x 1st</span>`);
+    if (p.silver) m.push(`<span class="badge bs">${p.silver}x 2nd</span>`);
+    if (p.bronze) m.push(`<span class="badge bb">${p.bronze}x 3rd</span>`);
+    h += `<tr class="dr">
+      <td class="rk ${rc}">${rank}</td>
+      <td class="nm">${p.name}</td>
+      <td style="color:#aaa;font-size:13px">${p.sessions}</td>
+      <td>${m.join('')}</td>
+      <td><span class="pts-val">${p.pts}</span><div class="bar-wrap"><div class="bar-inner" style="width:${bar}%"></div></div></td>
+    </tr>`;
+  });
+  h += `</tbody></table><p style="font-size:11px;color:#ccc;margin-top:16px;padding-left:2px">* Results captured from Jan 2026 onwards</p>`;
+  document.getElementById('standings').innerHTML = h;
+}
+
+function renderSessions() {
+  const em = {first:'🥇', second:'🥈', third:'🥉'};
+  let h = `<div class="sessions-list">`;
+  [...SESSIONS].reverse().forEach(s => {
+    h += `<div class="session-card">
+      <div class="session-header">
+        <div class="session-date">${s.date}</div>
+        <a class="video-link" href="${s.v}" target="_blank">Watch on Balltime</a>
+      </div>
+      <div class="podium">`;
+    ['first','second','third'].forEach(pl => {
+      s.r[pl].forEach(n => {
+        h += `<div class="podium-item"><span>${em[pl]}</span><span>${n}</span></div>`;
+      });
+    });
+    h += `</div>`;
+    if (s.r.part.length) {
+      h += `<div class="part-list"><span class="part-label">Also played</span>${s.r.part.join(', ')}</div>`;
+    }
+    h += `</div>`;
+  });
+  h += `</div>`;
+  document.getElementById('sessions').innerHTML = h;
+}
+
+renderStandings();
+renderSessions();
+</script>
+</body>
+</html>
